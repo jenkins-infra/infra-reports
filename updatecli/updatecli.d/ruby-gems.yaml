@@ -1,0 +1,57 @@
+name: Bump Ruby gems of the reports
+
+scms:
+  default:
+    kind: github
+    spec:
+      user: "{{ .github.user }}"
+      email: "{{ .github.email }}"
+      owner: "{{ .github.owner }}"
+      repository: "{{ .github.repository }}"
+      token: "{{ requiredEnv .github.token }}"
+      username: "{{ .github.username }}"
+      branch: "{{ .github.branch }}"
+
+targets:
+  # The file/checksum changedif ignores the exit code of the command.
+  # Deleting Gemfile.lock when bundle fails makes the target fail instead of reporting "no change".
+  updateForkReportGems:
+    name: Update the gems of fork-report
+    kind: shell
+    disablesourceinput: true
+    spec:
+      command: (bundle install && bundle update) 2>&1 || rm -f Gemfile.lock
+      workdir: fork-report
+      changedif:
+        kind: file/checksum
+        spec:
+          files:
+            - Gemfile
+            - Gemfile.lock
+    scmid: default
+  updatePermissionsReportGems:
+    name: Update the gems of permissions-report
+    kind: shell
+    disablesourceinput: true
+    spec:
+      command: (bundle install && bundle update) 2>&1 || rm -f Gemfile.lock
+      workdir: permissions-report
+      changedif:
+        kind: file/checksum
+        spec:
+          files:
+            - Gemfile
+            - Gemfile.lock
+    scmid: default
+
+actions:
+  default:
+    kind: github/pullrequest
+    scmid: default
+    title: "chore(fork-report,permissions-report) bump Ruby dependencies"
+    spec:
+      labels:
+        - chore
+        - dependencies
+        - ruby
+        - updatecli
