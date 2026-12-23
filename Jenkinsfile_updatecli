@@ -1,4 +1,4 @@
 updatecli(
   action: env.BRANCH_IS_PRIMARY ? 'apply' : 'diff',
-  cronTriggerExpression: env.BRANCH_IS_PRIMARY ? '@daily' : '',
+  cronTriggerExpression: env.BRANCH_IS_PRIMARY ? '@weekly' : '',
 )
